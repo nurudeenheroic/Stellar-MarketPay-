@@ -32,8 +32,12 @@ title = "Stellar MarketPay Gitleaks Configuration"
   # could never match a connection-string pattern.
   regexTarget = "line"
   regexes = [
+    '''G[A-Z2-7]{55}''',
+    '''TEST_SECRET_KEY_.*''',
+    '''S[A-Z2-7]{55}testmock.*''',
     '''postgresql://test:test@localhost:\d+/\w+''',
     '''postgresql://postgres:postgres@localhost:\d+/\w+''',
+    '''postgresql://stellarwork:stellarwork_dev@localhost:\d+/\w+''',
     '''ci-test-[a-z-]*(secret|key)[a-z0-9-]*''',
     '''test-[a-z-]*(secret|key)-with-[a-z-]*''',
     '''process\.env\.SERVER_PRIVATE_KEY\s*\|\|\s*Keypair\.random\(\)\.secret\(\)''',

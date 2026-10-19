@@ -6,7 +6,7 @@
  * Links to the offline page where last-viewed jobs are displayed.
  */
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { LAST_VIEWED_KEY } from "@/lib/offlineJobs";
 
 function getCachedJobCount(): number {
@@ -21,8 +21,10 @@ function getCachedJobCount(): number {
 
 export default function OfflineBanner() {
   const [isOnline, setIsOnline] = useState(true);
+  const [showReconnected, setShowReconnected] = useState(false);
   const [cachedCount, setCachedCount] = useState(0);
   const [showReconnecting, setShowReconnecting] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -34,7 +36,8 @@ export default function OfflineBanner() {
       setIsOnline(true);
       setShowReconnecting(true);
       // Dismiss the reconnecting message after 2 seconds
-      setTimeout(() => setShowReconnecting(false), 2000);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => setShowReconnecting(false), 2000);
     };
     const handleOffline = () => {
       setIsOnline(false);
@@ -49,6 +52,7 @@ export default function OfflineBanner() {
     return () => {
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
+      if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, []);
 
