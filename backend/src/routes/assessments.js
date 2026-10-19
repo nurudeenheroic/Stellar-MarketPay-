@@ -79,7 +79,7 @@ router.get("/project/:id", verifyJWT, async (req, res, next) => {
     // _correctAnswer is intentionally destructured-and-discarded so the field
     // is excluded from `rest` — the leading underscore silences the lint rule.
     const safeQuestions = assessment.questions.map(q => {
-      const { correctAnswer: _correctAnswer, ...rest } = q; // eslint-disable-line no-unused-vars
+      const { correctAnswer: _correctAnswer, ...rest } = q;
       return rest;
     });
 
@@ -167,8 +167,9 @@ router.get("/project/:id/results", verifyJWT, async (req, res, next) => {
     }
 
     const { rows: results } = await pool.query(
-      `SELECT s.*, p.display_name
+      `SELECT s.*, a.title AS assessment_name, p.display_name
        FROM project_assessment_submissions s
+       JOIN project_assessments a ON a.id = s.assessment_id
        JOIN profiles p ON s.freelancer_address = p.public_key
        WHERE s.assessment_id = $1
        ORDER BY s.submitted_at DESC NULLS LAST`,
@@ -339,6 +340,14 @@ router.post("/:skill/submit", verifyJWT, async (req, res, next) => {
       );
 
       certificate = certRows[0];
+
+      // If the freelancer passed an assessment, refresh their tier (might merit a Rising Talent upgrade)
+      try {
+        const { refreshFreelancerTier } = require("../services/profileService");
+        refreshFreelancerTier(publicKey).catch(() => {});
+      } catch (err) {
+        // non-fatal
+      }
     }
 
     res.json({
